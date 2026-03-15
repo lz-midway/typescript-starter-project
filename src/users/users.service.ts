@@ -28,4 +28,9 @@ export class UsersService {
     if (!user) throw new NotFoundException(`User #${id} not found`);
     return user;
   }
+
+  async remove(id: number): Promise<void> {
+    const user = await this.findOne(id);
+    await this.userRepository.remove(user);
+  }
 }

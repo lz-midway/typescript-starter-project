@@ -61,6 +61,51 @@ describe('Events & Users (e2e)', () => {
     });
   });
 
+  describe('Users DELETE', () => {
+    let userId: number;
+    let eventId: number;
+
+    beforeEach(async () => {
+      // Create a fresh user
+      const userRes = await request(app.getHttpServer())
+        .post('/users').send({ name: 'ToDelete' });
+      userId = userRes.body.id;
+
+      // Create an event with that user as invitee
+      const eventRes = await request(app.getHttpServer())
+        .post('/events')
+        .send({
+          title: 'Temp Event',
+          status: EventStatus.TODO,
+          startTime: '2024-07-01T10:00:00Z',
+          endTime: '2024-07-01T11:00:00Z',
+          inviteeIds: [userId],
+        });
+      eventId = eventRes.body.id;
+    });
+
+    it('DELETE /users/:id deletes the user', async () => {
+      await request(app.getHttpServer()).delete(`/users/${userId}`).expect(204);
+      await request(app.getHttpServer()).get(`/users/${userId}`).expect(404);
+    });
+
+    it('DELETE /users/:id returns 404 for unknown user', () => {
+      return request(app.getHttpServer()).delete('/users/9999').expect(404);
+    });
+
+    it('DELETE /users/:id removes user from event invitees', async () => {
+      await request(app.getHttpServer()).delete(`/users/${userId}`).expect(204);
+
+      // Event should still exist
+      const eventRes = await request(app.getHttpServer())
+        .get(`/events/${eventId}`).expect(200);
+
+      // But the deleted user should no longer be in invitees
+      const inviteeIds = eventRes.body.invitees.map((i: { id: number }) => i.id);
+      expect(inviteeIds).not.toContain(userId);
+    });
+  });
+
   // ── Events CRUD ──────────────────────────────────────────────────────────────
 
   describe('Events CRUD', () => {

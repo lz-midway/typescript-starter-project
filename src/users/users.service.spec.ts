@@ -9,6 +9,7 @@ const mockUserRepo = () => ({
   save: jest.fn(),
   find: jest.fn(),
   findOne: jest.fn(),
+  remove: jest.fn(),
 });
 
 describe('UsersService', () => {
@@ -51,5 +52,28 @@ describe('UsersService', () => {
   it('throws NotFoundException for unknown user', async () => {
     repo.findOne.mockResolvedValue(null);
     await expect(service.findOne(99)).rejects.toThrow(NotFoundException);
+  });
+
+  // ── remove ──────────────────────────────────────────────────────────────────
+
+  describe('remove', () => {
+    it('removes the found user', async () => {
+      const user = { id: 1, name: 'Alice', events: [] } as User;
+      repo.findOne.mockResolvedValue(user);
+      repo.remove.mockResolvedValue(user);
+
+      await service.remove(1);
+
+      expect(repo.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: 1 } }),
+      );
+      expect(repo.remove).toHaveBeenCalledWith(user);
+    });
+
+    it('throws NotFoundException when removing unknown user', async () => {
+      repo.findOne.mockResolvedValue(null);
+      await expect(service.remove(99)).rejects.toThrow(NotFoundException);
+      expect(repo.remove).not.toHaveBeenCalled();
+    });
   });
 });

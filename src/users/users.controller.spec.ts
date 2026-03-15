@@ -3,7 +3,12 @@ import { EventsService } from '../events/events.service';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 
-const mockUsersService = () => ({ create: jest.fn(), findAll: jest.fn(), findOne: jest.fn() });
+const mockUsersService = () => ({
+  create: jest.fn(),
+  findAll: jest.fn(),
+  findOne: jest.fn(),
+  remove: jest.fn(),
+});
 const mockEventsService = () => ({ mergeAllForUser: jest.fn() });
 
 describe('UsersController', () => {
@@ -38,6 +43,12 @@ describe('UsersController', () => {
   it('findOne delegates to usersService', async () => {
     usersService.findOne.mockResolvedValue({ id: 1, name: 'Alice' });
     expect(await controller.findOne(1)).toMatchObject({ id: 1 });
+  });
+
+  it('remove delegates to usersService', async () => {
+    usersService.remove.mockResolvedValue(undefined);
+    await controller.remove(1);
+    expect(usersService.remove).toHaveBeenCalledWith(1);
   });
 
   it('mergeAll delegates to eventsService with userId', async () => {

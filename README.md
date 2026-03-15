@@ -1,98 +1,272 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# NestJS Event Manager
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A REST API for managing events and users, built with NestJS and TypeORM. Supports creating events with invitees, retrieving and deleting events and users, and merging overlapping events for a given user.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Project setup
+- Node.js >= 20.0.0
+- npm >= 10.0.0
+- MySQL 8.x installed and running
+
+---
+
+## Database Setup
+
+Start MySQL and log in:
 
 ```bash
-$ npm install
+mysql.server start
+mysql -u root -p
 ```
 
-## Compile and run the project
+Create the database and user:
+
+```sql
+CREATE DATABASE nestjs_events;
+CREATE USER 'nestuser'@'localhost' IDENTIFIED BY 'nestpassword';
+GRANT ALL PRIVILEGES ON nestjs_events.* TO 'nestuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+If `mysql` is not found in your terminal, add it to your PATH first:
 
 ```bash
-# development
-$ npm run start
+# Add to ~/.zshrc or ~/.bash_profile
+export PATH=$PATH:/usr/local/mysql/bin
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Reload
+source ~/.zshrc
 ```
 
-## Run tests
+---
+
+## Project Setup
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Running the App
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Development (watch mode — restarts on file changes)
+npm run start:dev
+
+# Standard start
+npm run start
+
+# Production (runs compiled output)
+npm run start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+The app runs on `http://localhost:3000`. Tables are created automatically on first start via TypeORM's `synchronize` option.
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## Running Tests
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+# Unit tests
+npm run test
 
-## Support
+# Unit tests with coverage report
+npm run test:cov
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+# End-to-end tests (uses in-memory SQLite — no MySQL required)
+npm run test:e2e
+```
 
-## Stay in touch
+---
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Resetting the Database
+
+To wipe all data and reset IDs back to 1:
+
+```bash
+mysql -u nestuser -p nestjs_events
+```
+
+```sql
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE event_invitees;
+TRUNCATE TABLE events;
+TRUNCATE TABLE users;
+SET FOREIGN_KEY_CHECKS = 1;
+EXIT;
+```
+
+---
+
+## Dashboard
+
+A live HTML dashboard showing all users and events is available at:
+
+```
+http://localhost:3000/dashboard
+```
+
+Each user row shows their events as a clickable dropdown. Each event row shows its invitees as a clickable dropdown.
+
+---
+
+## API Reference
+
+### Users
+
+#### Create a user
+```
+POST /users
+Content-Type: application/json
+
+{ "name": "Alice" }
+```
+
+#### Get all users
+```
+GET /users
+```
+
+#### Get user by ID
+```
+GET /users/:id
+```
+
+#### Delete user by ID
+```
+DELETE /users/:id
+→ 204 No Content
+```
+Automatically removes the user from all event invitee lists.
+
+#### Merge overlapping events for a user
+```
+POST /users/:id/events/merge
+```
+Finds all events the user is invited to, groups overlapping ones, and merges each group into a single event. Returns the user's updated event list.
+
+Merge rules:
+- **Title:** `title1/title2/title3`
+- **Description:** each description joined by a newline
+- **Status:** all same → keep it. Any `IN_PROGRESS` → `IN_PROGRESS`. Mix of `TODO` + `COMPLETED` → `TODO`
+- **Time span:** earliest start to latest end
+- **Invitees:** union of all invitees across merged events
+
+---
+
+### Events
+
+#### Create an event
+```
+POST /events
+Content-Type: application/json
+
+{
+  "title": "Team Standup",
+  "description": "Daily sync",
+  "status": "TODO",
+  "startTime": "2024-06-10T09:00:00Z",
+  "endTime": "2024-06-10T09:30:00Z",
+  "inviteeIds": [1, 2]
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| title | string | yes | |
+| description | string | no | |
+| status | string | yes | `TODO`, `IN_PROGRESS`, or `COMPLETED` |
+| startTime | ISO 8601 string | yes | e.g. `2024-06-10T09:00:00Z` |
+| endTime | ISO 8601 string | yes | |
+| inviteeIds | number[] | no | Array of existing user IDs |
+
+#### Get all events
+```
+GET /events
+```
+
+#### Get event by ID
+```
+GET /events/:id
+```
+
+#### Delete event by ID
+```
+DELETE /events/:id
+→ 204 No Content
+```
+
+---
+
+## Example Walkthrough
+
+```bash
+# Create users
+curl -X POST http://localhost:3000/users -H "Content-Type: application/json" -d '{"name": "Alice"}'
+curl -X POST http://localhost:3000/users -H "Content-Type: application/json" -d '{"name": "Bob"}'
+
+# Create two overlapping events, both inviting Alice
+curl -X POST http://localhost:3000/events -H "Content-Type: application/json" \
+  -d '{"title": "Standup", "description": "Morning sync", "status": "TODO", "startTime": "2024-06-10T09:00:00Z", "endTime": "2024-06-10T09:45:00Z", "inviteeIds": [1, 2]}'
+
+curl -X POST http://localhost:3000/events -H "Content-Type: application/json" \
+  -d '{"title": "Planning", "description": "Sprint planning", "status": "IN_PROGRESS", "startTime": "2024-06-10T09:30:00Z", "endTime": "2024-06-10T11:00:00Z", "inviteeIds": [1, 2]}'
+
+# Merge Alice's overlapping events
+curl -X POST http://localhost:3000/users/1/events/merge
+
+# Result: one merged event
+# title:       "Standup/Planning"
+# description: "Morning sync\nSprint planning"
+# status:      "IN_PROGRESS"
+# startTime:   09:00, endTime: 11:00
+# invitees:    Alice + Bob
+
+# View dashboard
+open http://localhost:3000/dashboard
+```
+
+---
+
+## Project Structure
+
+```
+src/
+├── main.ts                          # Entry point
+├── app.module.ts                    # Root module, database connection
+├── app.controller.ts                # GET / and GET /dashboard
+├── app.service.ts                   # Hello World service
+├── events/
+│   ├── entities/event.entity.ts     # Event database entity
+│   ├── dto/create-event.dto.ts      # Request body validation
+│   ├── events.module.ts
+│   ├── events.controller.ts         # POST, GET, DELETE /events
+│   ├── events.service.ts            # Business logic + merge algorithm
+│   ├── events.controller.spec.ts
+│   └── events.service.spec.ts
+└── users/
+    ├── entities/user.entity.ts      # User database entity
+    ├── dto/create-user.dto.ts
+    ├── users.module.ts
+    ├── users.controller.ts          # POST, GET, DELETE /users + merge
+    ├── users.service.ts
+    ├── users.controller.spec.ts
+    └── users.service.spec.ts
+public/
+└── index.html                       # Dashboard UI
+test/
+├── app.e2e-spec.ts
+├── events.e2e-spec.ts
+└── jest-e2e.json
+```
+
+---
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT
